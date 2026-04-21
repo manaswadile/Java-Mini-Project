@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title th:text="${lesson.title} + ' | E-Learn'">Lesson</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="logo-icon">🎓</div><div class="brand-name">EduRural</div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-item"><a th:href="@{/student/dashboard}" class="nav-link"><span class="nav-icon">🏠</span> Dashboard</a></div>
+      <div class="nav-item"><a th:href="@{/student/courses}" class="nav-link"><span class="nav-icon">📚</span> Browse Courses</a></div>
+      <div class="nav-item"><a th:href="@{/student/progress}" class="nav-link"><span class="nav-icon">📈</span> My Progress</a></div>
+    </nav>
+    <div class="sidebar-footer">
+      <form th:action="@{/logout}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <button class="btn btn-outline btn-sm btn-block">🚪 Logout</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="top-header">
+      <div class="header-title" th:text="${lesson.title}">Lesson</div>
+      <a th:href="@{/student/courses/{id}(id=${course.id})}" class="btn btn-outline btn-sm">← Back to Course</a>
+    </div>
+
+    <div class="page-content">
+
+      <!-- Completion Banner -->
+      <div class="alert alert-success">
+        ✅ Lesson marked as <strong>completed</strong>! Your progress has been updated.
+      </div>
+
+      <!-- Video Player -->
+      <div class="card mb-24">
+        <div class="video-container">
+          <iframe th:src="${lesson.videoUrl}"
+                  title="YouTube video player"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+
+      <!-- Lesson Info -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title mb-16">📋 About This Lesson</div>
+          <div class="form-group">
+            <div class="form-label">Title</div>
+            <div class="font-bold" th:text="${lesson.title}"></div>
+          </div>
+          <div class="form-group" th:if="${lesson.durationMinutes != null}">
+            <div class="form-label">Duration</div>
+            <div class="text-secondary" th:text="${lesson.durationMinutes} + ' minutes'"></div>
+          </div>
+          <div class="form-group" th:if="${lesson.description != null}">
+            <div class="form-label">Description</div>
+            <div class="text-secondary" th:text="${lesson.description}"></div>
+          </div>
+          <div class="form-group">
+            <div class="form-label">Part of Course</div>
+            <a th:href="@{/student/courses/{id}(id=${course.id})}"
+               th:text="${course.title}"
+               style="color:var(--primary-light);font-weight:600;"></a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title mb-16">🎯 What's Next?</div>
+          <p class="text-secondary mb-16">
+            Great job watching this lesson! Next steps to complete this course:
+          </p>
+          <div class="flex-col gap-12">
+            <a th:href="@{/student/courses/{id}(id=${course.id})}"
+               class="btn btn-primary">
+              📖 Back to Course Content
+            </a>
+            <a th:href="@{/student/progress}"
+               class="btn btn-outline">
+              📈 View My Progress
+            </a>
+          </div>
+          <!-- Progress info -->
+          <div class="card mt-16"
+               style="background:rgba(6,214,160,0.08);border-color:rgba(6,214,160,0.2);padding:16px;">
+            <div class="text-sm text-success font-bold">
+              ✓ This lesson has been marked complete!
+            </div>
+            <div class="text-sm text-muted mt-8">
+              Continue watching lessons to increase your course completion percentage.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+</body>
+</html>

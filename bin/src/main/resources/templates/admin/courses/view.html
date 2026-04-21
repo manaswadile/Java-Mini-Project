@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title th:text="${course.title} + ' | Admin'">Course View</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="logo-icon">🎓</div><div class="brand-name">EduRural Admin</div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-item"><a th:href="@{/admin/dashboard}" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a></div>
+      <div class="nav-item"><a th:href="@{/admin/courses}" class="nav-link active"><span class="nav-icon">📚</span> Courses</a></div>
+      <div class="nav-item"><a th:href="@{/admin/users}" class="nav-link"><span class="nav-icon">👥</span> Users</a></div>
+      <div class="nav-item"><a th:href="@{/admin/reports}" class="nav-link"><span class="nav-icon">📈</span> Reports</a></div>
+    </nav>
+    <div class="sidebar-footer">
+      <form th:action="@{/logout}" method="post"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/><button class="btn btn-outline btn-sm btn-block">🚪 Logout</button></form>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="top-header">
+      <div class="header-title" th:text="${course.title}">Course</div>
+      <div class="flex gap-8">
+        <a th:href="@{/admin/courses/{id}/edit(id=${course.id})}" class="btn btn-primary btn-sm">✏ Edit</a>
+        <a th:href="@{/admin/courses}" class="btn btn-outline btn-sm">← Back</a>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+
+      <div class="grid-2 mb-24">
+        <!-- Course Info -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">📋 Course Details</div></div>
+          <div class="form-group">
+            <div class="form-label">Category</div>
+            <div th:text="${course.category ?: 'Not set'}" class="text-secondary"></div>
+          </div>
+          <div class="form-group">
+            <div class="form-label">Level</div>
+            <div th:text="${course.level ?: 'Not set'}" class="text-secondary"></div>
+          </div>
+          <div class="form-group">
+            <div class="form-label">Description</div>
+            <div th:text="${course.description ?: 'No description.'}" class="text-secondary"></div>
+          </div>
+          <div>
+            <span th:if="${course.active}" class="badge-enrolled">✓ Active</span>
+            <span th:unless="${course.active}" style="color:var(--danger);font-weight:600;font-size:.8rem;">✗ Inactive</span>
+          </div>
+        </div>
+
+        <!-- Quick Add Lesson/Quiz -->
+        <div class="flex-col gap-16">
+          <div class="card">
+            <div class="card-header"><div class="card-title">📹 Add New Lesson</div></div>
+            <a th:href="@{/admin/lessons/new(courseId=${course.id})}" class="btn btn-primary btn-block">+ Add Lesson</a>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">📝 Add New Quiz</div></div>
+            <a th:href="@{/admin/quizzes/new(courseId=${course.id})}" class="btn btn-success btn-block">+ Add Quiz</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lessons List -->
+      <div class="card mb-24">
+        <div class="card-header">
+          <div class="card-title">📹 Lessons (<span th:text="${#lists.size(lessons)}">0</span>)</div>
+          <a th:href="@{/admin/lessons/new(courseId=${course.id})}" class="btn btn-outline btn-sm">+ Add Lesson</a>
+        </div>
+        <div th:each="lesson : ${lessons}" class="lesson-item">
+          <div th:text="${lesson.lessonOrder}" class="lesson-num"></div>
+          <div class="lesson-info">
+            <div class="lesson-title" th:text="${lesson.title}">Lesson Title</div>
+            <div class="lesson-meta" th:text="'⏱ ' + (lesson.durationMinutes ?: '?') + ' min | ' + lesson.videoUrl">meta</div>
+          </div>
+          <a th:href="@{/admin/lessons/{id}/delete(id=${lesson.id}, courseId=${course.id})}"
+             class="btn btn-danger btn-sm" onclick="return confirm('Delete lesson?')">🗑</a>
+        </div>
+        <p th:if="${#lists.isEmpty(lessons)}" class="text-muted text-center" style="padding:20px 0;">No lessons added yet.</p>
+      </div>
+
+      <!-- Quizzes List -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📝 Quizzes (<span th:text="${#lists.size(quizzes)}">0</span>)</div>
+          <a th:href="@{/admin/quizzes/new(courseId=${course.id})}" class="btn btn-outline btn-sm">+ Add Quiz</a>
+        </div>
+        <table class="table" th:if="${!#lists.isEmpty(quizzes)}">
+          <thead><tr><th>Quiz Title</th><th>Questions</th><th>Passing %</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr th:each="quiz : ${quizzes}">
+              <td class="font-bold" th:text="${quiz.title}"></td>
+              <td th:text="${#lists.size(quiz.questions)}"></td>
+              <td th:text="${quiz.passingPercentage} + '%'"></td>
+              <td>
+                <a th:href="@{/admin/quizzes/{id}/view(id=${quiz.id})}" class="btn btn-outline btn-sm">👁 Manage</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p th:if="${#lists.isEmpty(quizzes)}" class="text-muted text-center" style="padding:20px 0;">No quizzes yet.</p>
+      </div>
+
+    </div>
+  </main>
+</div>
+</body>
+</html>

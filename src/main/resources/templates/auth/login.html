@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login | E-Learn Platform</title>
+  <meta name="description" content="Login to your E-Learning account"/>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-container">
+    <div class="auth-box">
+
+      <!-- Logo -->
+      <div class="auth-logo">
+        <div class="auth-logo-icon">🎓</div>
+        <div class="auth-logo-text">EduRural</div>
+      </div>
+
+      <h1 class="auth-title">Welcome back</h1>
+      <p class="auth-subtitle">Sign in to continue your learning journey</p>
+
+      <!-- Success/Error Alerts -->
+      <div class="alert alert-danger" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+      <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+      <!-- Login Form -->
+      <form th:action="@{/login}" method="post" id="loginForm">
+
+        <!-- CSRF Token (Spring Security requires this) -->
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <!-- Username -->
+        <div class="form-group">
+          <label class="form-label" for="username">Username</label>
+          <input type="text" id="username" name="username"
+                 class="form-control" placeholder="Enter your username"
+                 required autocomplete="username"/>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" id="password" name="password"
+                 class="form-control" placeholder="Enter your password"
+                 required autocomplete="current-password"/>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginBtn">
+          🔐 Sign In
+        </button>
+      </form>
+
+      <div class="auth-footer-link">
+        Don't have an account? <a th:href="@{/register}">Register here →</a>
+      </div>
+      <div class="auth-footer-link mt-8">
+        <a th:href="@{/}">← Back to Home</a>
+      </div>
+
+      <!-- Demo credentials hint -->
+      <div class="card mt-16" style="background: rgba(108,99,255,0.08); border-color: rgba(108,99,255,0.2);">
+        <p class="text-sm text-secondary" style="margin-bottom:4px;"><strong class="text-primary-c">Admin:</strong> admin / admin123</p>
+        <p class="text-sm text-secondary"><strong class="text-primary-c">Student:</strong> Register a new account</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+</body>
+</html>

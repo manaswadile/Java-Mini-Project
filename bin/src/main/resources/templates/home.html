@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>E-Learn | Empower Rural Students</title>
+  <meta name="description" content="Free online learning platform for rural and underserved students. Access courses, video lessons, and quizzes."/>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<!-- ── HERO / LANDING PAGE ── -->
+<div class="hero">
+  <div class="hero-bg"></div>
+
+  <!-- Navigation -->
+  <nav class="hero-nav">
+    <div class="hero-logo">
+      <span>🎓</span>&nbsp;EduRural
+    </div>
+    <div class="hero-nav-links">
+      <a href="#courses">Courses</a>
+      <a th:href="@{/login}" class="btn btn-outline btn-sm">Login</a>
+      <a th:href="@{/register}" class="btn btn-primary btn-sm">Register Free</a>
+    </div>
+  </nav>
+
+  <!-- Hero Body -->
+  <div class="hero-body">
+    <div class="hero-tag">🌱 Built for Rural Students</div>
+    <h1 class="hero-title">
+      Learn Anything,<br/><span>From Anywhere</span>
+    </h1>
+    <p class="hero-subtitle">
+      Access world-class video lessons, interactive quizzes, and track your progress —
+      completely free for rural and underserved students.
+    </p>
+    <div class="hero-cta">
+      <a th:href="@{/register}" class="btn btn-primary btn-lg">🚀 Start Learning Free</a>
+      <a th:href="@{/login}"    class="btn btn-outline btn-lg">Login →</a>
+    </div>
+  </div>
+
+  <!-- Featured Courses Section -->
+  <section class="hero-courses" id="courses">
+    <h2 class="hero-courses-title">Featured Courses</h2>
+    <p class="hero-courses-sub">Hand-picked courses for government school students</p>
+
+    <div class="courses-grid" th:if="${courses != null and not #lists.isEmpty(courses)}">
+      <div class="course-card" th:each="course : ${courses}">
+        <div class="course-card-thumb">
+          <span th:if="${course.category == 'Math'}">➕</span>
+          <span th:if="${course.category == 'Science'}">🔬</span>
+          <span th:if="${course.category == 'Language'}">📝</span>
+          <span th:if="${course.category == 'Computer'}">💻</span>
+          <span th:if="${course.category == null or (course.category != 'Math' and course.category != 'Science' and course.category != 'Language' and course.category != 'Computer')}">📚</span>
+        </div>
+        <div class="course-card-body">
+          <span class="course-category" th:text="${course.category ?: 'General'}"></span>
+          <h3 class="course-title" th:text="${course.title}">Course Title</h3>
+          <p class="course-desc" th:text="${#strings.abbreviate(course.description ?: 'No description available.', 100)}">Desc</p>
+          <div class="course-footer">
+            <span class="course-level" th:text="'🏆 ' + (course.level ?: 'All Levels')"></span>
+            <a th:href="@{/register}" class="btn btn-primary btn-sm">Enroll →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div th:if="${courses == null or #lists.isEmpty(courses)}" class="text-center mt-24">
+      <p class="text-secondary">No courses published yet. Check back soon!</p>
+      <a th:href="@{/register}" class="btn btn-primary mt-16">Be the first to Register</a>
+    </div>
+
+    <!-- Features Row -->
+    <div class="grid-3 mt-32" style="max-width:800px; margin:48px auto 0;">
+      <div class="card text-center">
+        <div style="font-size:2rem;margin-bottom:12px;">📹</div>
+        <div class="font-bold">Video Lessons</div>
+        <div class="text-secondary text-sm mt-8">YouTube-powered video lessons available offline</div>
+      </div>
+      <div class="card text-center">
+        <div style="font-size:2rem;margin-bottom:12px;">📊</div>
+        <div class="font-bold">Progress Tracking</div>
+        <div class="text-secondary text-sm mt-8">Track completed lessons and quiz scores</div>
+      </div>
+      <div class="card text-center">
+        <div style="font-size:2rem;margin-bottom:12px;">🏆</div>
+        <div class="font-bold">Auto-Graded Quizzes</div>
+        <div class="text-secondary text-sm mt-8">Instant scores with pass/fail evaluation</div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- end .hero -->
+
+</body>
+</html>

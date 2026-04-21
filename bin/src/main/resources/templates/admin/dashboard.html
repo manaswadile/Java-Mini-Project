@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard | E-Learn</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo-icon">🎓</div>
+      <div class="brand-name">EduRural Admin</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Overview</div>
+        <div class="nav-item">
+          <a th:href="@{/admin/dashboard}" class="nav-link active">
+            <span class="nav-icon">📊</span> Dashboard
+          </a>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Management</div>
+        <div class="nav-item">
+          <a th:href="@{/admin/courses}" class="nav-link">
+            <span class="nav-icon">📚</span> Courses
+          </a>
+        </div>
+        <div class="nav-item">
+          <a th:href="@{/admin/users}" class="nav-link">
+            <span class="nav-icon">👥</span> Users
+          </a>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Reports</div>
+        <div class="nav-item">
+          <a th:href="@{/admin/reports}" class="nav-link">
+            <span class="nav-icon">📈</span> JDBC Reports
+          </a>
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <form th:action="@{/logout}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <button type="submit" class="btn btn-outline btn-sm btn-block">🚪 Logout</button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="main-content">
+    <div class="top-header">
+      <div class="header-title">Admin Dashboard</div>
+      <div class="header-actions">
+        <span class="text-sm text-secondary" sec:authentication="name">admin</span>
+        <span class="badge-enrolled">ADMIN</span>
+      </div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- Flash Messages -->
+      <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+
+      <div class="page-header">
+        <h1 class="page-title">👋 Welcome, Admin!</h1>
+        <p class="page-subtitle">Here's your platform overview</p>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card purple">
+          <div class="stat-icon purple">👥</div>
+          <div class="stat-value" th:text="${totalStudents}">0</div>
+          <div class="stat-label">Total Students</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon green">📚</div>
+          <div class="stat-value" th:text="${totalCourses}">0</div>
+          <div class="stat-label">Total Courses</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon red">📝</div>
+          <div class="stat-value" th:text="${totalEnrollments}">0</div>
+          <div class="stat-label">Total Enrollments</div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-icon yellow">🌟</div>
+          <div class="stat-value">Free</div>
+          <div class="stat-label">Platform Access</div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="card mb-24">
+        <div class="card-header">
+          <div class="card-title">⚡ Quick Actions</div>
+        </div>
+        <div class="flex gap-12" style="flex-wrap:wrap;">
+          <a th:href="@{/admin/courses/new}" class="btn btn-primary">➕ New Course</a>
+          <a th:href="@{/admin/courses}"     class="btn btn-outline">📚 Manage Courses</a>
+          <a th:href="@{/admin/users}"       class="btn btn-outline">👥 View Users</a>
+          <a th:href="@{/admin/reports}"     class="btn btn-outline">📈 View Reports</a>
+        </div>
+      </div>
+
+      <!-- Courses Table -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📚 All Courses</div>
+          <a th:href="@{/admin/courses/new}" class="btn btn-primary btn-sm">+ New Course</a>
+        </div>
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Level</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="course, stat : ${recentCourses}">
+                <td th:text="${stat.index + 1}">1</td>
+                <td class="font-bold" th:text="${course.title}">Course Title</td>
+                <td th:text="${course.category ?: '-'}">Category</td>
+                <td th:text="${course.level ?: '-'}">Level</td>
+                <td>
+                  <span th:if="${course.active}" class="badge-enrolled">Active</span>
+                  <span th:unless="${course.active}" style="color:var(--danger);font-size:.78rem;font-weight:600;">Inactive</span>
+                </td>
+                <td>
+                  <div class="flex gap-8">
+                    <a th:href="@{/admin/courses/{id}/view(id=${course.id})}" class="btn btn-outline btn-sm">👁 View</a>
+                    <a th:href="@{/admin/courses/{id}/edit(id=${course.id})}" class="btn btn-primary btn-sm">✏ Edit</a>
+                    <a th:href="@{/admin/courses/{id}/delete(id=${course.id})}"
+                       class="btn btn-danger btn-sm"
+                       onclick="return confirm('Delete this course?')">🗑</a>
+                  </div>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(recentCourses)}">
+                <td colspan="6" class="text-center text-muted" style="padding:32px;">
+                  No courses yet. <a th:href="@{/admin/courses/new}" style="color:var(--primary-light);">Create one →</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- end page-content -->
+  </main>
+
+</div><!-- end app-shell -->
+</body>
+</html>

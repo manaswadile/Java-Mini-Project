@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Progress | E-Learn</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="logo-icon">🎓</div><div class="brand-name">EduRural</div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-item"><a th:href="@{/student/dashboard}" class="nav-link"><span class="nav-icon">🏠</span> Dashboard</a></div>
+      <div class="nav-item"><a th:href="@{/student/courses}" class="nav-link"><span class="nav-icon">📚</span> Browse Courses</a></div>
+      <div class="nav-item"><a th:href="@{/student/progress}" class="nav-link active"><span class="nav-icon">📈</span> My Progress</a></div>
+    </nav>
+    <div class="sidebar-footer">
+      <form th:action="@{/logout}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <button class="btn btn-outline btn-sm btn-block">🚪 Logout</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="top-header">
+      <div class="header-title">📈 My Learning Progress</div>
+    </div>
+
+    <div class="page-content">
+      <div class="page-header">
+        <h1 class="page-title">Progress Dashboard</h1>
+        <p class="page-subtitle">Track your learning journey across all courses and quizzes</p>
+      </div>
+
+      <!-- Summary Stats -->
+      <div class="stats-grid mb-32">
+        <div class="stat-card purple">
+          <div class="stat-icon purple">📚</div>
+          <div class="stat-value" th:text="${enrollments.size()}">0</div>
+          <div class="stat-label">Courses Enrolled</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon green">✅</div>
+          <div class="stat-value" th:text="${completedCoursesCount}">0</div>
+          <div class="stat-label">Courses Completed</div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-icon yellow">📝</div>
+          <div class="stat-value" th:text="${results.size()}">0</div>
+          <div class="stat-label">Quizzes Attempted</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon red">🏆</div>
+          <div class="stat-value" th:text="${passedCount}">0</div>
+          <div class="stat-label">Quizzes Passed</div>
+        </div>
+      </div>
+
+      <!-- Average Quiz Score Banner -->
+      <div class="card mb-24"
+           style="background:linear-gradient(135deg,rgba(108,99,255,0.12),rgba(0,212,170,0.08));border-color:rgba(108,99,255,0.2);">
+        <div class="flex-between" style="flex-wrap:wrap;gap:16px;">
+          <div>
+            <div class="text-sm text-muted mb-4">Overall Average Quiz Score</div>
+            <div class="stat-value" style="font-size:2.8rem;" th:text="${avgScore} + '%'">0%</div>
+          </div>
+          <div class="progress-bar-wrap" style="flex:1;min-width:200px;max-width:400px;height:12px;">
+            <div class="progress-bar" th:style="'width:' + ${avgScore} + '%'"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Course Progress Table -->
+      <div class="card mb-24">
+        <div class="card-header">
+          <div class="card-title">📚 Course Progress</div>
+        </div>
+        <div th:if="${#lists.isEmpty(enrollments)}" class="text-center text-muted" style="padding:32px;">
+          Not enrolled in any courses yet.
+          <div class="mt-16"><a th:href="@{/student/courses}" class="btn btn-primary btn-sm">Browse Courses</a></div>
+        </div>
+        <div th:unless="${#lists.isEmpty(enrollments)}">
+          <div th:each="enrollment : ${enrollments}" style="padding:16px 0;border-bottom:1px solid var(--border);">
+            <div class="flex-between mb-8">
+              <div>
+                <a th:href="@{/student/courses/{id}(id=${enrollment.course.id})}"
+                   class="font-bold" style="color:var(--text-primary);" th:text="${enrollment.course.title}"></a>
+                <div class="text-sm text-muted" th:text="${enrollment.course.category ?: 'General'}"></div>
+              </div>
+              <div class="flex gap-12 items-center">
+                <span th:if="${enrollment.completed}" class="badge-enrolled">🎉 Completed</span>
+                <span class="text-sm font-bold text-primary-c" th:text="${enrollment.progressPercentage} + '%'"></span>
+                <a th:href="@{/student/courses/{id}(id=${enrollment.course.id})}" class="btn btn-outline btn-sm">Continue</a>
+              </div>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar" th:style="'width:' + ${enrollment.progressPercentage} + '%'"></div>
+            </div>
+            <div class="text-sm text-muted mt-4"
+                 th:text="'Enrolled: ' + ${enrollment.enrolledAt != null ? #strings.substring(enrollment.enrolledAt.toString(), 0, 10) : '-'}"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Results History -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📝 Quiz Results History</div>
+        </div>
+        <div th:if="${#lists.isEmpty(results)}" class="text-center text-muted" style="padding:32px;">
+          No quiz attempts yet. Take a quiz to see results here!
+        </div>
+        <div class="table-wrapper" th:unless="${#lists.isEmpty(results)}">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Quiz Title</th>
+                <th>Course</th>
+                <th>Score</th>
+                <th>Percentage</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="r, s : ${results}">
+                <td th:text="${s.index + 1}"></td>
+                <td class="font-bold" th:text="${r.quiz.title}"></td>
+                <td th:text="${r.quiz.course.title}"></td>
+                <td th:text="${r.score} + ' / ' + ${r.totalMarks}"></td>
+                <td>
+                  <div class="flex gap-8" style="align-items:center;">
+                    <div class="progress-bar-wrap" style="width:80px;">
+                      <div class="progress-bar"
+                           th:style="'width:' + ${r.percentage} + '%;' + (${r.passed} ? 'background:linear-gradient(90deg,var(--success),#00b894)' : 'background:linear-gradient(90deg,var(--danger),#d63031)')">
+                      </div>
+                    </div>
+                    <span th:text="${#numbers.formatDecimal(r.percentage,1,1)} + '%'"
+                          th:style="${r.passed} ? 'color:var(--success);font-weight:700;' : 'color:var(--danger);font-weight:700;'">
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  <span th:if="${r.passed}"  style="color:var(--success);font-weight:700;">✓ Passed</span>
+                  <span th:unless="${r.passed}" style="color:var(--danger);font-weight:700;">✗ Failed</span>
+                </td>
+                <td th:text="${r.submittedAt != null ? #strings.substring(r.submittedAt.toString(), 0, 10) : '-'}"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- end page-content -->
+  </main>
+</div>
+</body>
+</html>

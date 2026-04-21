@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title th:text="${quiz.title} + ' | E-Learn Quiz'">Quiz</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <style>
+    /* Timer display */
+    #quizTimer {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 800;
+      padding: 8px 20px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,217,61,0.12);
+      color: var(--warning);
+      border: 1px solid rgba(255,217,61,0.25);
+    }
+    #quizTimer.urgent { color: var(--danger); background: rgba(239,71,111,0.15); border-color: rgba(239,71,111,0.3); }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="logo-icon">🎓</div><div class="brand-name">EduRural</div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-item"><a th:href="@{/student/dashboard}" class="nav-link"><span class="nav-icon">🏠</span> Dashboard</a></div>
+      <div class="nav-item"><a th:href="@{/student/courses}" class="nav-link active"><span class="nav-icon">📚</span> Browse Courses</a></div>
+      <div class="nav-item"><a th:href="@{/student/progress}" class="nav-link"><span class="nav-icon">📈</span> My Progress</a></div>
+    </nav>
+    <div class="sidebar-footer">
+      <form th:action="@{/logout}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <button class="btn btn-outline btn-sm btn-block">🚪 Logout</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="top-header">
+      <div class="header-title">📝 <span th:text="${quiz.title}">Quiz</span></div>
+      <div class="header-actions">
+        <!-- Countdown Timer (only if time limit is set) -->
+        <div th:if="${quiz.timeLimitMinutes != null and quiz.timeLimitMinutes > 0}">
+          <div id="quizTimer">⏱ <span id="timerDisplay">--:--</span></div>
+        </div>
+        <span class="text-sm text-muted" th:text="${#lists.size(questions)} + ' Questions'"></span>
+      </div>
+    </div>
+
+    <div class="page-content" style="max-width:800px;">
+
+      <!-- Quiz Instructions -->
+      <div class="alert alert-info mb-24">
+        ℹ️ Answer all questions and click <strong>Submit Quiz</strong>. Each question shows the marks awarded.
+        <span th:if="${quiz.timeLimitMinutes != null and quiz.timeLimitMinutes > 0}"
+              th:text="' Time limit: ' + ${quiz.timeLimitMinutes} + ' minutes.'"></span>
+      </div>
+
+      <!-- Quiz Form -->
+      <form th:action="@{/student/quizzes/{id}/submit(id=${quiz.id})}"
+            method="post" id="quizForm">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <!-- Each Question -->
+        <div th:each="question, s : ${questions}" class="quiz-question">
+          <div class="question-number">
+            Question <span th:text="${s.index + 1}"></span> of <span th:text="${#lists.size(questions)}"></span>
+            &nbsp;·&nbsp;
+            <span th:text="${question.marks} + ' mark(s)'"></span>
+          </div>
+          <div class="question-text" th:text="${question.questionText}"></div>
+
+          <div class="option-list">
+            <!-- Option A -->
+            <label class="option-label" th:for="'q' + ${question.id} + '_A'">
+              <input type="radio"
+                     th:id="'q' + ${question.id} + '_A'"
+                     th:name="'answer_' + ${question.id}"
+                     value="A" required/>
+              <div class="option-key">A</div>
+              <div th:text="${question.optionA}">Option A</div>
+            </label>
+
+            <!-- Option B -->
+            <label class="option-label" th:for="'q' + ${question.id} + '_B'">
+              <input type="radio"
+                     th:id="'q' + ${question.id} + '_B'"
+                     th:name="'answer_' + ${question.id}"
+                     value="B"/>
+              <div class="option-key">B</div>
+              <div th:text="${question.optionB}">Option B</div>
+            </label>
+
+            <!-- Option C (if present) -->
+            <label class="option-label" th:if="${question.optionC != null and !question.optionC.isEmpty()}"
+                   th:for="'q' + ${question.id} + '_C'">
+              <input type="radio"
+                     th:id="'q' + ${question.id} + '_C'"
+                     th:name="'answer_' + ${question.id}"
+                     value="C"/>
+              <div class="option-key">C</div>
+              <div th:text="${question.optionC}">Option C</div>
+            </label>
+
+            <!-- Option D (if present) -->
+            <label class="option-label" th:if="${question.optionD != null and !question.optionD.isEmpty()}"
+                   th:for="'q' + ${question.id} + '_D'">
+              <input type="radio"
+                     th:id="'q' + ${question.id} + '_D'"
+                     th:name="'answer_' + ${question.id}"
+                     value="D"/>
+              <div class="option-key">D</div>
+              <div th:text="${question.optionD}">Option D</div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="card" style="text-align:center;padding:32px;">
+          <p class="text-secondary mb-16">Make sure you've answered all questions before submitting.</p>
+          <button type="submit" class="btn btn-success btn-lg"
+                  onclick="return confirm('Submit quiz now? You cannot change answers after submission.')">
+            🚀 Submit Quiz
+          </button>
+          <div class="mt-8">
+            <a th:href="@{/student/courses/{id}(id=${quiz.course.id})}"
+               class="btn btn-outline btn-sm">← Back to Course</a>
+          </div>
+        </div>
+      </form>
+
+    </div>
+  </main>
+</div>
+
+<script th:inline="javascript">
+  // ── Countdown Timer ──────────────────────────────
+  const timeLimit = /*[[${quiz.timeLimitMinutes}]]*/ 0;
+
+  if (timeLimit && timeLimit > 0) {
+    let remainingSeconds = timeLimit * 60;
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerEl = document.getElementById('quizTimer');
+
+    const interval = setInterval(() => {
+      const minutes = Math.floor(remainingSeconds / 60);
+      const seconds = remainingSeconds % 60;
+      timerDisplay.textContent = `${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+
+      // Turn red when < 60 seconds
+      if (remainingSeconds <= 60) {
+        timerEl.classList.add('urgent');
+      }
+      // Auto-submit when time runs out
+      if (remainingSeconds <= 0) {
+        clearInterval(interval);
+        alert('Time is up! Submitting your quiz now.');
+        document.getElementById('quizForm').submit();
+      }
+      remainingSeconds--;
+    }, 1000);
+  }
+
+  // ── Highlight selected option ──────────────────
+  document.querySelectorAll('.option-label input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      // Remove highlight from siblings
+      const name = radio.name;
+      document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+        r.closest('.option-label').style.borderColor = '';
+        r.closest('.option-label').style.background = '';
+      });
+      // Highlight selected
+      radio.closest('.option-label').style.borderColor = 'var(--primary)';
+      radio.closest('.option-label').style.background = 'rgba(108,99,255,0.1)';
+    });
+  });
+</script>
+</body>
+</html>
