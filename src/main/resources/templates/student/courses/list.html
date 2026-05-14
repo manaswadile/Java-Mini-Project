@@ -53,8 +53,11 @@
       <!-- Courses Grid -->
       <div class="courses-grid" th:if="${!#lists.isEmpty(courses)}">
         <div class="course-card" th:each="course : ${courses}">
-          <div class="course-card-thumb">
-            <span th:switch="${course.category}">
+          <div class="course-card-thumb" th:style="${course.thumbnailUrl != null and !course.thumbnailUrl.isEmpty()} ? 'padding: 0;' : ''">
+            <img th:if="${course.thumbnailUrl != null and !course.thumbnailUrl.isEmpty()}" 
+                 th:src="${course.thumbnailUrl}" alt="Course Thumbnail" 
+                 style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;" />
+            <span th:unless="${course.thumbnailUrl != null and !course.thumbnailUrl.isEmpty()}" th:switch="${course.category}">
               <span th:case="'Math'">➕</span>
               <span th:case="'Science'">🔬</span>
               <span th:case="'Language'">📝</span>
